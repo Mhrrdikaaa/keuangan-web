@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Keuangan - Multi Akun</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+    
+    <!-- Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>💰 Sistem Keuangan</h1>
+                <span class="header-sub">Multi Akun</span>
+            </div>
+            <div class="header-right">
+                <!-- Dark Mode Toggle -->
+                <button class="btn-toggle" id="darkModeToggle" title="Ganti Tema">
+                    🌙
+                </button>
+                <div class="saldo-container">
+                    <div class="saldo-label">Saldo Akhir</div>
+                    <div class="saldo-akhir" id="saldoAkhir">Rp 0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MULTI AKUN -->
+        <div class="card">
+            <h2>👤 Kelola Akun</h2>
+            <div class="akun-row">
+                <div class="form-group" style="flex:1;">
+                    <label>Pilih Akun</label>
+                    <select id="pilihAkun" class="akun-select"></select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Nama Akun Baru</label>
+                    <input type="text" id="inputAkunBaru" placeholder="Misal: Tabungan, Cash, dll" />
+                </div>
+                <div class="form-group" style="flex:0 0 auto;">
+                    <button class="btn btn-primary" onclick="tambahAkun()">➕ Tambah Akun</button>
+                </div>
+                <div class="form-group" style="flex:0 0 auto;">
+                    <button class="btn btn-danger" onclick="hapusAkun()">🗑️ Hapus Akun</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM TAMBAH TRANSAKSI -->
+        <div class="card">
+            <h2>📝 Tambah Transaksi</h2>
+            <form id="formTransaksi" class="form-row">
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="inputTanggal" required />
+                </div>
+                <div class="form-group">
+                    <label>Jenis</label>
+                    <select id="inputJenis" required>
+                        <option value="pemasukan">Pemasukan</option>
+                        <option value="pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="inputKategori" required>
+                        <optgroup label="Pemasukan">
+                            <option value="Gaji">Gaji</option>
+                            <option value="Bonus">Bonus</option>
+                            <option value="Investasi">Investasi</option>
+                            <option value="Lainnya (Pemasukan)">Lainnya</option>
+                        </optgroup>
+                        <optgroup label="Pengeluaran">
+                            <option value="Makanan">Makanan</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Tagihan">Tagihan</option>
+                            <option value="Belanja">Belanja</option>
+                            <option value="Hiburan">Hiburan</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Lainnya (Pengeluaran)">Lainnya</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="inputKeterangan" placeholder="Contoh: Belanja bulanan" required />
+                </div>
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="inputNominal" placeholder="0" min="0" required />
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" id="btnSubmit">➕ Tambah</button>
+                </div>
+            </form>
+            <input type="hidden" id="editId" value="" />
+        </div>
+
+        <!-- DAFTAR TRANSAKSI -->
+        <div class="card">
+            <h2>📋 Daftar Transaksi</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th>Nominal</th>
+                            <th class="no-print">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:#999;padding:30px;">
+                                Belum ada transaksi
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- LAPORAN BULANAN -->
+        <div class="card" id="laporanSection">
+            <h2>📊 Laporan Bulanan</h2>
+
+            <div class="filter-row no-print">
+                <div class="form-group">
+                    <label>Bulan</label>
+                    <select id="filterBulan">
+                        <option value="01">Januari</option>
+                        <option value="02">Februari</option>
+                        <option value="03">Maret</option>
+                        <option value="04">April</option>
+                        <option value="05">Mei</option>
+                        <option value="06">Juni</option>
+                        <option value="07">Juli</option>
+                        <option value="08">Agustus</option>
+                        <option value="09">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12">Desember</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tahun</label>
+                    <select id="filterTahun"></select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="renderLaporan()">📊 Tampilkan</button>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-success" onclick="exportPDF()">📄 Ekspor PDF</button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Laporan -->
+            <div class="laporan-grid" id="laporanRingkasan">
+                <div class="laporan-item">
+                    <div class="label">Total Pemasukan</div>
+                    <div class="value green" id="totalPemasukan">Rp 0</div>
+                </div>
+                <div class="laporan-item">
+                    <div class="label">Total Pengeluaran</div>
+                    <div class="value red" id="totalPengeluaran">Rp 0</div>
+                </div>
+                <div class="laporan-item">
+                    <div class="label">Saldo Bulan Ini</div>
+                    <div class="value blue" id="saldoBulan">Rp 0</div>
+                </div>
+                <div class="laporan-item">
+                    <div class="label">Jumlah Transaksi</div>
+                    <div class="value" id="jumlahTransaksi" style="color:#333;">0</div>
+                </div>
+            </div>
+
+            <!-- Tabel Laporan -->
+            <div class="table-wrapper" id="laporanTableWrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th>Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="laporanTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:#999;padding:30px;">
+                                Pilih bulan dan tahun, lalu klik Tampilkan
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Grafik -->
+            <div class="chart-container" style="margin-top:25px;">
+                <canvas id="grafikBulanan"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL EDIT -->
+    <div class="modal-overlay" id="modalEdit">
+        <div class="modal">
+            <h3>✏️ Edit Transaksi</h3>
+            <form id="formEdit">
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="editTanggal" required />
+                </div>
+                <div class="form-group">
+                    <label>Jenis</label>
+                    <select id="editJenis" required>
+                        <option value="pemasukan">Pemasukan</option>
+                        <option value="pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="editKategori" required>
+                        <optgroup label="Pemasukan">
+                            <option value="Gaji">Gaji</option>
+                            <option value="Bonus">Bonus</option>
+                            <option value="Investasi">Investasi</option>
+                            <option value="Lainnya (Pemasukan)">Lainnya</option>
+                        </optgroup>
+                        <optgroup label="Pengeluaran">
+                            <option value="Makanan">Makanan</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Tagihan">Tagihan</option>
+                            <option value="Belanja">Belanja</option>
+                            <option value="Hiburan">Hiburan</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Lainnya (Pengeluaran)">Lainnya</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="editKeterangan" required />
+                </div>
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="editNominal" min="0" required />
+                </div>
+                <input type="hidden" id="editIdHidden" />
+                <div class="btn-group">
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/script.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/chart.js"></script>
+
+</body>
+</html>
