@@ -3,275 +3,473 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sistem Keuangan - Multi Akun</title>
-    
-    <!-- CSS -->
+    <title>Keuangan Pribadi</title>
     <link rel="stylesheet" href="css/style.css" />
-    
-    <!-- Library -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
-    <div class="container">
+    <!-- ===== SVG SPRITE ===== -->
+    <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v2m0 8v2m-4-4h4a2 2 0 100-4H8"/>
+        </symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+        </symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </symbol>
+        <symbol id="icon-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+        </symbol>
+        <symbol id="icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+        </symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </symbol>
+        <symbol id="icon-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </symbol>
+        <symbol id="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+        </symbol>
+    </svg>
 
-        <!-- HEADER -->
-        <div class="header">
-            <div class="header-left">
-                <h1>💰 Sistem Keuangan</h1>
-                <span class="header-sub">Multi Akun</span>
+    <!-- ===== AUTH SECTION ===== -->
+    <div id="authSection" class="auth-section">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="auth-logo">
+                    <svg width="32" height="32"><use href="#icon-coin"/></svg>
+                </div>
+                <h1>Keuangan Pribadi</h1>
+                <p>Kelola pemasukan & pengeluaran harian</p>
             </div>
-            <div class="header-right">
-                <!-- Dark Mode Toggle -->
-                <button class="btn-toggle" id="darkModeToggle" title="Ganti Tema">
-                    🌙
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-form="loginForm">Masuk</button>
+                <button class="auth-tab" data-form="registerForm">Daftar</button>
+            </div>
+
+            <form id="loginForm" class="auth-form active">
+                <div class="field">
+                    <label for="loginUsername">Username</label>
+                    <div class="field-input">
+                        <svg class="field-icon" width="18" height="18"><use href="#icon-user"/></svg>
+                        <input type="text" id="loginUsername" placeholder="Masukkan username" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <div class="field-input">
+                        <svg class="field-icon" width="18" height="18"><use href="#icon-lock"/></svg>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <svg width="18" height="18"><use href="#icon-check"/></svg>
+                    Masuk
                 </button>
-                <div class="saldo-container">
-                    <div class="saldo-label">Saldo Akhir</div>
-                    <div class="saldo-akhir" id="saldoAkhir">Rp 0</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MULTI AKUN -->
-        <div class="card">
-            <h2>👤 Kelola Akun</h2>
-            <div class="akun-row">
-                <div class="form-group" style="flex:1;">
-                    <label>Pilih Akun</label>
-                    <select id="pilihAkun" class="akun-select"></select>
-                </div>
-                <div class="form-group" style="flex:1;">
-                    <label>Nama Akun Baru</label>
-                    <input type="text" id="inputAkunBaru" placeholder="Misal: Tabungan, Cash, dll" />
-                </div>
-                <div class="form-group" style="flex:0 0 auto;">
-                    <button class="btn btn-primary" onclick="tambahAkun()">➕ Tambah Akun</button>
-                </div>
-                <div class="form-group" style="flex:0 0 auto;">
-                    <button class="btn btn-danger" onclick="hapusAkun()">🗑️ Hapus Akun</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- FORM TAMBAH TRANSAKSI -->
-        <div class="card">
-            <h2>📝 Tambah Transaksi</h2>
-            <form id="formTransaksi" class="form-row">
-                <div class="form-group">
-                    <label>Tanggal</label>
-                    <input type="date" id="inputTanggal" required />
-                </div>
-                <div class="form-group">
-                    <label>Jenis</label>
-                    <select id="inputJenis" required>
-                        <option value="pemasukan">Pemasukan</option>
-                        <option value="pengeluaran">Pengeluaran</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Kategori</label>
-                    <select id="inputKategori" required>
-                        <optgroup label="Pemasukan">
-                            <option value="Gaji">Gaji</option>
-                            <option value="Bonus">Bonus</option>
-                            <option value="Investasi">Investasi</option>
-                            <option value="Lainnya (Pemasukan)">Lainnya</option>
-                        </optgroup>
-                        <optgroup label="Pengeluaran">
-                            <option value="Makanan">Makanan</option>
-                            <option value="Transportasi">Transportasi</option>
-                            <option value="Tagihan">Tagihan</option>
-                            <option value="Belanja">Belanja</option>
-                            <option value="Hiburan">Hiburan</option>
-                            <option value="Kesehatan">Kesehatan</option>
-                            <option value="Lainnya (Pengeluaran)">Lainnya</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Keterangan</label>
-                    <input type="text" id="inputKeterangan" placeholder="Contoh: Belanja bulanan" required />
-                </div>
-                <div class="form-group">
-                    <label>Nominal (Rp)</label>
-                    <input type="number" id="inputNominal" placeholder="0" min="0" required />
-                </div>
-                <div class="form-group">
-                    <button type="submit" class="btn btn-primary" id="btnSubmit">➕ Tambah</button>
-                </div>
             </form>
-            <input type="hidden" id="editId" value="" />
+
+            <form id="registerForm" class="auth-form">
+                <div class="field">
+                    <label for="registerUsername">Username</label>
+                    <div class="field-input">
+                        <svg class="field-icon" width="18" height="18"><use href="#icon-user"/></svg>
+                        <input type="text" id="registerUsername" placeholder="Pilih username" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="registerPassword">Password</label>
+                    <div class="field-input">
+                        <svg class="field-icon" width="18" height="18"><use href="#icon-lock"/></svg>
+                        <input type="password" id="registerPassword" placeholder="Buat password" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="registerConfirm">Konfirmasi Password</label>
+                    <div class="field-input">
+                        <svg class="field-icon" width="18" height="18"><use href="#icon-lock"/></svg>
+                        <input type="password" id="registerConfirm" placeholder="Ulangi password" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <svg width="18" height="18"><use href="#icon-user"/></svg>
+                    Daftar
+                </button>
+            </form>
         </div>
-
-        <!-- DAFTAR TRANSAKSI -->
-        <div class="card">
-            <h2>📋 Daftar Transaksi</h2>
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Jenis</th>
-                            <th>Kategori</th>
-                            <th>Keterangan</th>
-                            <th>Nominal</th>
-                            <th class="no-print">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelBody">
-                        <tr>
-                            <td colspan="6" style="text-align:center;color:#999;padding:30px;">
-                                Belum ada transaksi
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- LAPORAN BULANAN -->
-        <div class="card" id="laporanSection">
-            <h2>📊 Laporan Bulanan</h2>
-
-            <div class="filter-row no-print">
-                <div class="form-group">
-                    <label>Bulan</label>
-                    <select id="filterBulan">
-                        <option value="01">Januari</option>
-                        <option value="02">Februari</option>
-                        <option value="03">Maret</option>
-                        <option value="04">April</option>
-                        <option value="05">Mei</option>
-                        <option value="06">Juni</option>
-                        <option value="07">Juli</option>
-                        <option value="08">Agustus</option>
-                        <option value="09">September</option>
-                        <option value="10">Oktober</option>
-                        <option value="11">November</option>
-                        <option value="12">Desember</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Tahun</label>
-                    <select id="filterTahun"></select>
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-primary" onclick="renderLaporan()">📊 Tampilkan</button>
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-success" onclick="exportPDF()">📄 Ekspor PDF</button>
-                </div>
-            </div>
-
-            <!-- Ringkasan Laporan -->
-            <div class="laporan-grid" id="laporanRingkasan">
-                <div class="laporan-item">
-                    <div class="label">Total Pemasukan</div>
-                    <div class="value green" id="totalPemasukan">Rp 0</div>
-                </div>
-                <div class="laporan-item">
-                    <div class="label">Total Pengeluaran</div>
-                    <div class="value red" id="totalPengeluaran">Rp 0</div>
-                </div>
-                <div class="laporan-item">
-                    <div class="label">Saldo Bulan Ini</div>
-                    <div class="value blue" id="saldoBulan">Rp 0</div>
-                </div>
-                <div class="laporan-item">
-                    <div class="label">Jumlah Transaksi</div>
-                    <div class="value" id="jumlahTransaksi" style="color:#333;">0</div>
-                </div>
-            </div>
-
-            <!-- Tabel Laporan -->
-            <div class="table-wrapper" id="laporanTableWrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Jenis</th>
-                            <th>Kategori</th>
-                            <th>Keterangan</th>
-                            <th>Nominal</th>
-                        </tr>
-                    </thead>
-                    <tbody id="laporanTableBody">
-                        <tr>
-                            <td colspan="5" style="text-align:center;color:#999;padding:30px;">
-                                Pilih bulan dan tahun, lalu klik Tampilkan
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Grafik -->
-            <div class="chart-container" style="margin-top:25px;">
-                <canvas id="grafikBulanan"></canvas>
-            </div>
-        </div>
-
     </div>
 
-    <!-- MODAL EDIT -->
+    <!-- ===== APP SECTION ===== -->
+    <div id="appSection" class="app">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-logo">
+                    <svg width="24" height="24"><use href="#icon-coin"/></svg>
+                    <span>Keuangan</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="topbar-user" id="userDisplay">Akun</span>
+                <button class="icon-btn" id="darkModeToggle" title="Ganti tema">
+                    <svg width="20" height="20"><use href="#icon-moon"/></svg>
+                </button>
+                <button class="icon-btn" id="btnLogout" title="Logout">
+                    <svg width="20" height="20"><use href="#icon-logout"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- SALDO CARD -->
+            <div class="saldo-card">
+                <div class="saldo-info">
+                    <span class="saldo-label">Total Saldo</span>
+                    <h2 class="saldo-nilai" id="saldoAkhir">Rp 0</h2>
+                </div>
+                <div class="saldo-ring">
+                    <svg viewBox="0 0 36 36" class="ring-chart">
+                        <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="ring-fill" id="saldoRing" stroke-dasharray="50, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="grid-2col">
+
+                <!-- LEFT COL -->
+                <div class="col">
+
+                    <!-- FORM TRANSAKSI -->
+                    <div class="card">
+                        <div class="card-header">
+                            <svg width="20" height="20"><use href="#icon-plus"/></svg>
+                            <h3>Tambah Transaksi</h3>
+                        </div>
+                        <form id="formTransaksi">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="inputTanggal">Tanggal</label>
+                                    <input type="date" id="inputTanggal" required />
+                                </div>
+                                <div class="field">
+                                    <label for="inputJenis">Jenis</label>
+                                    <div class="select-wrap">
+                                        <select id="inputJenis" required>
+                                            <option value="pemasukan">Pemasukan</option>
+                                            <option value="pengeluaran">Pengeluaran</option>
+                                        </select>
+                                        <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="inputKategori">Kategori</label>
+                                    <div class="select-wrap">
+                                        <select id="inputKategori" required>
+                                            <optgroup label="Pemasukan">
+                                                <option value="Gaji">Gaji</option>
+                                                <option value="Bonus">Bonus</option>
+                                                <option value="Investasi">Investasi</option>
+                                                <option value="Lainnya (Pemasukan)">Lainnya</option>
+                                            </optgroup>
+                                            <optgroup label="Pengeluaran">
+                                                <option value="Makanan">Makanan</option>
+                                                <option value="Transportasi">Transportasi</option>
+                                                <option value="Tagihan">Tagihan</option>
+                                                <option value="Belanja">Belanja</option>
+                                                <option value="Hiburan">Hiburan</option>
+                                                <option value="Kesehatan">Kesehatan</option>
+                                                <option value="Lainnya (Pengeluaran)">Lainnya</option>
+                                            </optgroup>
+                                        </select>
+                                        <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="inputKeterangan">Keterangan</label>
+                                    <input type="text" id="inputKeterangan" placeholder="Contoh: Belanja bulanan" required />
+                                </div>
+                                <div class="field">
+                                    <label for="inputNominal">Nominal (Rp)</label>
+                                    <input type="number" id="inputNominal" placeholder="0" min="0" required />
+                                </div>
+                                <div class="field" style="align-self:end">
+                                    <button type="submit" class="btn btn-primary btn-block">
+                                        <svg width="18" height="18"><use href="#icon-plus"/></svg>
+                                        Tambah
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="hidden" id="editId" value="" />
+                        </form>
+                    </div>
+
+                    <!-- DAFTAR TRANSAKSI -->
+                    <div class="card">
+                        <div class="card-header">
+                            <svg width="20" height="20"><use href="#icon-edit"/></svg>
+                            <h3>Riwayat Transaksi</h3>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Jenis</th>
+                                        <th>Kategori</th>
+                                        <th>Keterangan</th>
+                                        <th>Nominal</th>
+                                        <th class="no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelBody">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Belum ada transaksi</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COL -->
+                <div class="col">
+
+                    <!-- LAPORAN -->
+                    <div class="card" id="laporanSection">
+                        <div class="card-header">
+                            <svg width="20" height="20"><use href="#icon-chart"/></svg>
+                            <h3>Laporan Bulanan</h3>
+                        </div>
+
+                        <div class="filter-bar no-print">
+                            <div class="field">
+                                <label>Bulan</label>
+                                <div class="select-wrap">
+                                    <select id="filterBulan">
+                                        <option value="01">Januari</option>
+                                        <option value="02">Februari</option>
+                                        <option value="03">Maret</option>
+                                        <option value="04">April</option>
+                                        <option value="05">Mei</option>
+                                        <option value="06">Juni</option>
+                                        <option value="07">Juli</option>
+                                        <option value="08">Agustus</option>
+                                        <option value="09">September</option>
+                                        <option value="10">Oktober</option>
+                                        <option value="11">November</option>
+                                        <option value="12">Desember</option>
+                                    </select>
+                                    <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>Tahun</label>
+                                <div class="select-wrap">
+                                    <select id="filterTahun"></select>
+                                    <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                                </div>
+                            </div>
+                            <div class="field filter-actions">
+                                <button class="btn btn-primary btn-sm" onclick="renderLaporan()">
+                                    <svg width="16" height="16"><use href="#icon-filter"/></svg>
+                                    Tampilkan
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="exportPDF()">
+                                    <svg width="16" height="16"><use href="#icon-download"/></svg>
+                                    PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="stat-grid" id="laporanRingkasan">
+                            <div class="stat-card">
+                                <div class="stat-icon green">
+                                    <svg width="18" height="18"><use href="#icon-arrow-up"/></svg>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-label">Pemasukan</span>
+                                    <span class="stat-value green" id="totalPemasukan">Rp 0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon red">
+                                    <svg width="18" height="18"><use href="#icon-arrow-down"/></svg>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-label">Pengeluaran</span>
+                                    <span class="stat-value red" id="totalPengeluaran">Rp 0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon blue">
+                                    <svg width="18" height="18"><use href="#icon-coin"/></svg>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-label">Saldo Bulan</span>
+                                    <span class="stat-value blue" id="saldoBulan">Rp 0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon neutral">
+                                    <svg width="18" height="18"><use href="#icon-edit"/></svg>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-label">Transaksi</span>
+                                    <span class="stat-value" id="jumlahTransaksi">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-scroll" id="laporanTableWrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Jenis</th>
+                                        <th>Kategori</th>
+                                        <th>Keterangan</th>
+                                        <th>Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="laporanTableBody">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">Pilih bulan & tahun, lalu klik Tampilkan</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="grafikBulanan"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== MODAL EDIT ===== -->
     <div class="modal-overlay" id="modalEdit">
         <div class="modal">
-            <h3>✏️ Edit Transaksi</h3>
+            <div class="modal-head">
+                <h3>Edit Transaksi</h3>
+                <button class="icon-btn" onclick="closeModal()">
+                    <svg width="20" height="20"><use href="#icon-x"/></svg>
+                </button>
+            </div>
             <form id="formEdit">
-                <div class="form-group">
-                    <label>Tanggal</label>
-                    <input type="date" id="editTanggal" required />
-                </div>
-                <div class="form-group">
-                    <label>Jenis</label>
-                    <select id="editJenis" required>
-                        <option value="pemasukan">Pemasukan</option>
-                        <option value="pengeluaran">Pengeluaran</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Kategori</label>
-                    <select id="editKategori" required>
-                        <optgroup label="Pemasukan">
-                            <option value="Gaji">Gaji</option>
-                            <option value="Bonus">Bonus</option>
-                            <option value="Investasi">Investasi</option>
-                            <option value="Lainnya (Pemasukan)">Lainnya</option>
-                        </optgroup>
-                        <optgroup label="Pengeluaran">
-                            <option value="Makanan">Makanan</option>
-                            <option value="Transportasi">Transportasi</option>
-                            <option value="Tagihan">Tagihan</option>
-                            <option value="Belanja">Belanja</option>
-                            <option value="Hiburan">Hiburan</option>
-                            <option value="Kesehatan">Kesehatan</option>
-                            <option value="Lainnya (Pengeluaran)">Lainnya</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Keterangan</label>
-                    <input type="text" id="editKeterangan" required />
-                </div>
-                <div class="form-group">
-                    <label>Nominal (Rp)</label>
-                    <input type="number" id="editNominal" min="0" required />
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="editTanggal">Tanggal</label>
+                        <input type="date" id="editTanggal" required />
+                    </div>
+                    <div class="field">
+                        <label for="editJenis">Jenis</label>
+                        <div class="select-wrap">
+                            <select id="editJenis" required>
+                                <option value="pemasukan">Pemasukan</option>
+                                <option value="pengeluaran">Pengeluaran</option>
+                            </select>
+                            <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="editKategori">Kategori</label>
+                        <div class="select-wrap">
+                            <select id="editKategori" required>
+                                <optgroup label="Pemasukan">
+                                    <option value="Gaji">Gaji</option>
+                                    <option value="Bonus">Bonus</option>
+                                    <option value="Investasi">Investasi</option>
+                                    <option value="Lainnya (Pemasukan)">Lainnya</option>
+                                </optgroup>
+                                <optgroup label="Pengeluaran">
+                                    <option value="Makanan">Makanan</option>
+                                    <option value="Transportasi">Transportasi</option>
+                                    <option value="Tagihan">Tagihan</option>
+                                    <option value="Belanja">Belanja</option>
+                                    <option value="Hiburan">Hiburan</option>
+                                    <option value="Kesehatan">Kesehatan</option>
+                                    <option value="Lainnya (Pengeluaran)">Lainnya</option>
+                                </optgroup>
+                            </select>
+                            <svg class="select-chevron" width="14" height="14"><use href="#icon-chevron-down"/></svg>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="editKeterangan">Keterangan</label>
+                        <input type="text" id="editKeterangan" required />
+                    </div>
+                    <div class="field">
+                        <label for="editNominal">Nominal (Rp)</label>
+                        <input type="number" id="editNominal" min="0" required />
+                    </div>
                 </div>
                 <input type="hidden" id="editIdHidden" />
-                <div class="btn-group">
-                    <button type="button" class="btn btn-danger" onclick="closeModal()">Batal</button>
-                    <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="18" height="18"><use href="#icon-check"/></svg>
+                        Simpan
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- JavaScript -->
     <script src="js/script.js"></script>
     <script src="js/export.js"></script>
     <script src="js/chart.js"></script>
-
 </body>
 </html>
