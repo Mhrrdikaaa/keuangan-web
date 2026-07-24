@@ -1,26 +1,146 @@
-// ============================================
-// DATA & STATE
-// ============================================
 let state = {
-    akun: [],
-    akunAktif: null,
     transaksi: [],
-    chartInstance: null
+    chartInstance: null,
+    currentUser: null
 };
 
-const STORAGE_KEY = 'keuanganMultiAkun';
+const USERS_KEY = 'keuanganUsers';
+const SESSION_KEY = 'keuanganSession';
+
+// ============================================
+// AUTH
+// ============================================
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    document.getElementById(tab.dataset.form).classList.add('active');
+}
+
+function getUsers() {
+    const data = localStorage.getItem(USERS_KEY);
+    return data ? JSON.parse(data) : [];
+}
+
+function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function register(e) {
+    e.preventDefault();
+    const username = document.getElementById('registerUsername').value.trim();
+    const password = document.getElementById('registerPassword').value;
+    const confirm = document.getElementById('registerConfirm').value;
+
+    if (!username || !password) {
+        showToast('Mohon isi semua field!', 'error');
+        return;
+    }
+    if (password.length < 3) {
+        showToast('Password minimal 3 karakter!', 'error');
+        return;
+    }
+    if (password !== confirm) {
+        showToast('Password tidak cocok!', 'error');
+        return;
+    }
+
+    const users = getUsers();
+    if (users.find(u => u.username === username)) {
+        showToast('Username sudah terdaftar!', 'error');
+        return;
+    }
+
+    users.push({ username, password });
+    saveUsers(users);
+    showToast('Registrasi berhasil! Silakan login.', 'success');
+
+    document.getElementById('registerForm').reset();
+    document.querySelector('.auth-tab[data-form="loginForm"]').click();
+}
+
+function login(e) {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!username || !password) {
+        showToast('Mohon isi username dan password!', 'error');
+        return;
+    }
+
+    const users = getUsers();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (!user) {
+        showToast('Username atau password salah!', 'error');
+        return;
+    }
+
+    state.currentUser = username;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ username }));
+    document.getElementById('loginForm').reset();
+    enterApp();
+}
+
+function logout() {
+    state.currentUser = null;
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById('authSection').style.display = 'flex';
+    document.getElementById('appSection').style.display = 'none';
+    showToast('Berhasil logout!', 'success');
+}
+
+function checkSession() {
+    const session = localStorage.getItem(SESSION_KEY);
+    if (session) {
+        const { username } = JSON.parse(session);
+        const users = getUsers();
+        if (users.find(u => u.username === username)) {
+            state.currentUser = username;
+            enterApp();
+            return true;
+        }
+    }
+    document.getElementById('authSection').style.display = 'flex';
+    document.getElementById('appSection').style.display = 'none';
+    return false;
+}
+
+function enterApp() {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('appSection').style.display = 'block';
+    document.getElementById('userDisplay').textContent = state.currentUser;
+    loadData();
+    initDashboard();
+}
 
 // ============================================
 // INIT
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
-    // Set tanggal hari ini
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', function() { switchAuthTab(this); });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', login);
+    document.getElementById('registerForm').addEventListener('submit', register);
+    document.getElementById('btnLogout').addEventListener('click', logout);
+
+    const toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container';
+    document.body.appendChild(toastContainer);
+
+    if (!checkSession()) return;
+    initDashboard();
+});
+
+function initDashboard() {
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('inputTanggal').value = today;
 
-    // Isi dropdown tahun
     const tahunSekarang = new Date().getFullYear();
     const selectTahun = document.getElementById('filterTahun');
+    selectTahun.innerHTML = '';
     for (let y = tahunSekarang - 3; y <= tahunSekarang + 1; y++) {
         const opt = document.createElement('option');
         opt.value = y;
@@ -29,154 +149,52 @@ document.addEventListener('DOMContentLoaded', function() {
         selectTahun.appendChild(opt);
     }
 
-    // Set bulan saat ini
     const bulanSekarang = String(new Date().getMonth() + 1).padStart(2, '0');
     document.getElementById('filterBulan').value = bulanSekarang;
 
-    // Load data
-    loadData();
-
-    // Event form tambah
     document.getElementById('formTransaksi').addEventListener('submit', function(e) {
         e.preventDefault();
         tambahTransaksi();
     });
 
-    // Event form edit
     document.getElementById('formEdit').addEventListener('submit', function(e) {
         e.preventDefault();
         simpanEdit();
     });
 
-    // Event change akun
-    document.getElementById('pilihAkun').addEventListener('change', function() {
-        pilihAkun(this.value);
-    });
-
-    // Dark mode toggle
     document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
 
-    // Auto render laporan saat filter berubah
     document.getElementById('filterBulan').addEventListener('change', renderLaporan);
     document.getElementById('filterTahun').addEventListener('change', renderLaporan);
 
-    // Load dark mode preference
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
-        document.getElementById('darkModeToggle').textContent = '☀️';
+        updateDarkIcon(true);
     }
-});
+}
 
 // ============================================
 // DATA PERSISTENCE
 // ============================================
+function getDataKey() {
+    return `keuanganData_${state.currentUser}`;
+}
+
 function loadData() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        const data = JSON.parse(saved);
-        state.akun = data.akun || [];
-        state.akunAktif = data.akunAktif || null;
-        state.transaksi = data.transaksi || {};
-    } else {
-        // Default akun
-        state.akun = ['Utama'];
-        state.akunAktif = 'Utama';
-        state.transaksi = { 'Utama': [] };
-        saveData();
-    }
-    renderAkunSelect();
+    const saved = localStorage.getItem(getDataKey());
+    state.transaksi = saved ? JSON.parse(saved) : [];
     renderTabel();
     updateSaldo();
     renderLaporan();
 }
 
 function saveData() {
-    const data = {
-        akun: state.akun,
-        akunAktif: state.akunAktif,
-        transaksi: state.transaksi
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(getDataKey(), JSON.stringify(state.transaksi));
 }
 
 function getTransaksiAktif() {
-    if (!state.akunAktif || !state.transaksi[state.akunAktif]) {
-        return [];
-    }
-    return state.transaksi[state.akunAktif];
-}
-
-function setTransaksiAktif(data) {
-    state.transaksi[state.akunAktif] = data;
-    saveData();
-}
-
-// ============================================
-// MULTI AKUN
-// ============================================
-function renderAkunSelect() {
-    const select = document.getElementById('pilihAkun');
-    select.innerHTML = '';
-    state.akun.forEach(akun => {
-        const opt = document.createElement('option');
-        opt.value = akun;
-        opt.textContent = akun;
-        if (akun === state.akunAktif) opt.selected = true;
-        select.appendChild(opt);
-    });
-}
-
-function tambahAkun() {
-    const input = document.getElementById('inputAkunBaru');
-    const nama = input.value.trim();
-    if (!nama) {
-        showToast('Masukkan nama akun!', 'error');
-        return;
-    }
-    if (state.akun.includes(nama)) {
-        showToast('Akun sudah ada!', 'error');
-        return;
-    }
-    state.akun.push(nama);
-    state.transaksi[nama] = [];
-    state.akunAktif = nama;
-    saveData();
-    renderAkunSelect();
-    renderTabel();
-    updateSaldo();
-    renderLaporan();
-    input.value = '';
-    showToast(`✅ Akun "${nama}" berhasil ditambahkan!`, 'success');
-}
-
-function hapusAkun() {
-    if (state.akun.length <= 1) {
-        showToast('Minimal harus ada 1 akun!', 'error');
-        return;
-    }
-    const akun = state.akunAktif;
-    if (!confirm(`Yakin ingin menghapus akun "${akun}" beserta semua transaksinya?`)) return;
-
-    state.akun = state.akun.filter(a => a !== akun);
-    delete state.transaksi[akun];
-    state.akunAktif = state.akun[0];
-    saveData();
-    renderAkunSelect();
-    renderTabel();
-    updateSaldo();
-    renderLaporan();
-    showToast(`🗑️ Akun "${akun}" dihapus!`, 'success');
-}
-
-function pilihAkun(nama) {
-    if (nama === state.akunAktif) return;
-    state.akunAktif = nama;
-    saveData();
-    renderTabel();
-    updateSaldo();
-    renderLaporan();
-    showToast(`📁 Berpindah ke akun "${nama}"`, 'success');
+    return state.transaksi;
 }
 
 // ============================================
@@ -194,19 +212,12 @@ function tambahTransaksi() {
         return;
     }
 
-    const transaksiAktif = getTransaksiAktif();
-    const id = Date.now().toString();
-    transaksiAktif.push({
-        id,
-        tanggal,
-        jenis,
-        kategori,
-        keterangan,
-        nominal
+    state.transaksi.push({
+        id: Date.now().toString(),
+        tanggal, jenis, kategori, keterangan, nominal
     });
-    setTransaksiAktif(transaksiAktif);
+    saveData();
 
-    // Reset form
     document.getElementById('inputKeterangan').value = '';
     document.getElementById('inputNominal').value = '';
     document.getElementById('inputTanggal').value = new Date().toISOString().split('T')[0];
@@ -214,23 +225,21 @@ function tambahTransaksi() {
     renderTabel();
     updateSaldo();
     renderLaporan();
-    showToast('✅ Transaksi berhasil ditambahkan!', 'success');
+    showToast('Transaksi berhasil ditambahkan!', 'success');
 }
 
 function hapusTransaksi(id) {
     if (!confirm('Yakin ingin menghapus transaksi ini?')) return;
-    let transaksiAktif = getTransaksiAktif();
-    transaksiAktif = transaksiAktif.filter(t => t.id !== id);
-    setTransaksiAktif(transaksiAktif);
+    state.transaksi = state.transaksi.filter(t => t.id !== id);
+    saveData();
     renderTabel();
     updateSaldo();
     renderLaporan();
-    showToast('🗑️ Transaksi dihapus!', 'success');
+    showToast('Transaksi dihapus!', 'success');
 }
 
 function editTransaksi(id) {
-    const transaksiAktif = getTransaksiAktif();
-    const item = transaksiAktif.find(t => t.id === id);
+    const item = state.transaksi.find(t => t.id === id);
     if (!item) return;
 
     document.getElementById('editIdHidden').value = id;
@@ -245,11 +254,10 @@ function editTransaksi(id) {
 
 function simpanEdit() {
     const id = document.getElementById('editIdHidden').value;
-    let transaksiAktif = getTransaksiAktif();
-    const index = transaksiAktif.findIndex(t => t.id === id);
+    const index = state.transaksi.findIndex(t => t.id === id);
     if (index === -1) return;
 
-    transaksiAktif[index] = {
+    state.transaksi[index] = {
         id,
         tanggal: document.getElementById('editTanggal').value,
         jenis: document.getElementById('editJenis').value,
@@ -257,20 +265,19 @@ function simpanEdit() {
         keterangan: document.getElementById('editKeterangan').value.trim(),
         nominal: parseInt(document.getElementById('editNominal').value)
     };
-    setTransaksiAktif(transaksiAktif);
+    saveData();
 
     closeModal();
     renderTabel();
     updateSaldo();
     renderLaporan();
-    showToast('✅ Transaksi berhasil diupdate!', 'success');
+    showToast('Transaksi berhasil diupdate!', 'success');
 }
 
 function closeModal() {
     document.getElementById('modalEdit').classList.remove('active');
 }
 
-// Klik di luar modal untuk menutup
 document.getElementById('modalEdit').addEventListener('click', function(e) {
     if (e.target === this) closeModal();
 });
@@ -280,38 +287,36 @@ document.getElementById('modalEdit').addEventListener('click', function(e) {
 // ============================================
 function renderTabel() {
     const tbody = document.getElementById('tabelBody');
-    const transaksiAktif = getTransaksiAktif();
 
-    if (transaksiAktif.length === 0) {
-        tbody.innerHTML =
-            `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px;">Belum ada transaksi di akun ini</td></tr>`;
+    if (state.transaksi.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada transaksi</td></tr>`;
         return;
     }
 
-    const sorted = [...transaksiAktif].sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
+    const sorted = [...state.transaksi].sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
 
     tbody.innerHTML = sorted.map(t => {
-        const jenisLabel = t.jenis === 'pemasukan' ?
-            `<span class="badge-pemasukan">⬆ Pemasukan</span>` :
-            `<span class="badge-pengeluaran">⬇ Pengeluaran</span>`;
-
-        const nominalClass = t.jenis === 'pemasukan' ? 'nominal-plus' : 'nominal-minus';
-        const nominalDisplay = t.jenis === 'pemasukan' ?
-            `+ Rp ${formatRupiah(t.nominal)}` :
-            `- Rp ${formatRupiah(t.nominal)}`;
-
-        const tgl = formatTanggal(t.tanggal);
+        const isIncome = t.jenis === 'pemasukan';
+        const badgeClass = isIncome ? 'badge-pemasukan' : 'badge-pengeluaran';
+        const iconHref = isIncome ? '#icon-arrow-up' : '#icon-arrow-down';
+        const label = isIncome ? 'Pemasukan' : 'Pengeluaran';
+        const nominalClass = isIncome ? 'nominal-plus' : 'nominal-minus';
+        const sign = isIncome ? '+' : '-';
 
         return `
             <tr>
-                <td>${tgl}</td>
-                <td>${jenisLabel}</td>
+                <td>${formatTanggal(t.tanggal)}</td>
+                <td><span class="badge ${badgeClass}"><svg width="12" height="12"><use href="${iconHref}"/></svg> ${label}</span></td>
                 <td>${t.kategori || '-'}</td>
                 <td>${t.keterangan}</td>
-                <td class="${nominalClass}">${nominalDisplay}</td>
-                <td class="no-print">
-                    <button class="action-btn edit" onclick="editTransaksi('${t.id}')">✏️ Edit</button>
-                    <button class="action-btn delete" onclick="hapusTransaksi('${t.id}')">🗑️</button>
+                <td class="${nominalClass}">${sign} Rp ${formatRupiah(t.nominal)}</td>
+                <td class="no-print" style="white-space:nowrap">
+                    <button class="action-btn edit" onclick="editTransaksi('${t.id}')" title="Edit">
+                        <svg width="16" height="16"><use href="#icon-edit"/></svg>
+                    </button>
+                    <button class="action-btn delete" onclick="hapusTransaksi('${t.id}')" title="Hapus">
+                        <svg width="16" height="16"><use href="#icon-trash"/></svg>
+                    </button>
                 </td>
             </tr>
         `;
@@ -319,40 +324,42 @@ function renderTabel() {
 }
 
 function updateSaldo() {
-    const transaksiAktif = getTransaksiAktif();
-    const total = transaksiAktif.reduce((sum, t) => {
+    const total = state.transaksi.reduce((sum, t) => {
         return t.jenis === 'pemasukan' ? sum + t.nominal : sum - t.nominal;
     }, 0);
 
     const el = document.getElementById('saldoAkhir');
-    el.textContent = `Rp ${formatRupiah(Math.abs(total))}`;
-    el.className = 'saldo-akhir ' + (total >= 0 ? 'positif' : 'negatif');
-    if (total < 0) el.textContent = `- Rp ${formatRupiah(Math.abs(total))}`;
-}
+    const abs = Math.abs(total);
+    el.textContent = (total < 0 ? '- ' : '') + 'Rp ' + formatRupiah(abs);
 
-// ============================================
-// LAPORAN (dipindah ke laporan.js)
-// ============================================
-// Fungsi renderLaporan() dan renderChart() ada di chart.js
-// Fungsi exportPDF() ada di export.js
+    const ring = document.getElementById('saldoRing');
+    const all = state.transaksi.reduce((s, t) => s + t.nominal, 0);
+    const totalIn = state.transaksi.filter(t => t.jenis === 'pemasukan').reduce((s, t) => s + t.nominal, 0);
+    const pct = totalIn > 0 ? Math.min((total / totalIn) * 100, 100) : 0;
+    ring.setAttribute('stroke-dasharray', Math.max(pct, 0) + ', 100');
+}
 
 // ============================================
 // DARK MODE
 // ============================================
+function updateDarkIcon(isDark) {
+    const btn = document.getElementById('darkModeToggle');
+    const icon = btn.querySelector('use');
+    icon.setAttribute('href', isDark ? '#icon-sun' : '#icon-moon');
+}
+
 function toggleDarkMode() {
     const html = document.documentElement;
-    const btn = document.getElementById('darkModeToggle');
     const isDark = html.getAttribute('data-theme') === 'dark';
 
     if (isDark) {
         html.removeAttribute('data-theme');
-        btn.textContent = '🌙';
         localStorage.setItem('theme', 'light');
     } else {
         html.setAttribute('data-theme', 'dark');
-        btn.textContent = '☀️';
         localStorage.setItem('theme', 'dark');
     }
+    updateDarkIcon(!isDark);
 }
 
 // ============================================
@@ -365,31 +372,38 @@ function formatRupiah(num) {
 function formatTanggal(dateStr) {
     const d = new Date(dateStr + 'T00:00:00');
     return d.toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
+        day: 'numeric', month: 'short', year: 'numeric'
     });
 }
 
 function showToast(message, type = 'success') {
-    const existing = document.querySelector('.toast');
-    if (existing) existing.remove();
+    const container = document.querySelector('.toast-container');
+    if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-    document.body.appendChild(toast);
+    toast.className = 'toast ' + type;
+
+    const iconHref = type === 'success' ? '#icon-check' : '#icon-alert';
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('width', '20');
+    icon.setAttribute('height', '20');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', iconHref);
+    icon.appendChild(use);
+
+    const text = document.createElement('span');
+    text.textContent = message;
+
+    toast.appendChild(icon);
+    toast.appendChild(text);
+    container.appendChild(toast);
 
     setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(20px)';
+        toast.classList.add('toast-out');
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
 
-// ============================================
-// KEYBOARD SHORTCUT
-// ============================================
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeModal();
 });
