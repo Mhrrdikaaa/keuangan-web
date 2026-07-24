@@ -1,15 +1,11 @@
-// ============================================
-// EXPORT PDF
-// ============================================
-
 function exportPDF() {
     const element = document.getElementById('laporanSection');
 
-    showToast('⏳ Sedang membuat PDF...', 'success');
+    showToast('Membuat PDF...', 'success');
 
     const bulanNama = document.getElementById('filterBulan').selectedOptions[0].text;
     const tahun = document.getElementById('filterTahun').value;
-    const akunNama = state.akunAktif || 'Utama';
+    const akunNama = state.currentUser || 'Akun';
 
     const opt = {
         margin: [10, 10, 10, 10],
@@ -29,53 +25,45 @@ function exportPDF() {
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
 
-    // Buat container untuk PDF dengan styling khusus
     const container = document.createElement('div');
-    container.style.cssText = 'padding:20px;font-family:Segoe UI,sans-serif;background:white;color:#333;';
+    container.style.cssText = 'padding:20px;font-family:Inter,system-ui,sans-serif;background:white;color:#1e293b;';
 
-    // Header
     const header = document.createElement('div');
     header.style.cssText =
-        'text-align:center;font-size:20px;font-weight:bold;padding:10px 0;color:#667eea;border-bottom:2px solid #667eea;margin-bottom:10px;';
-    header.textContent = '📊 Laporan Keuangan';
+        'text-align:center;font-size:20px;font-weight:bold;padding:10px 0;color:#6366f1;border-bottom:2px solid #6366f1;margin-bottom:10px;';
+    header.textContent = 'Laporan Keuangan';
 
     const subHeader = document.createElement('div');
-    subHeader.style.cssText = 'text-align:center;font-size:14px;color:#666;margin-bottom:15px;';
+    subHeader.style.cssText = 'text-align:center;font-size:14px;color:#64748b;margin-bottom:15px;';
     subHeader.textContent = `Akun: ${akunNama} | ${bulanNama} ${tahun}`;
 
-    // Clone element laporan
     const clone = element.cloneNode(true);
 
-    // Hapus tombol dan filter
-    clone.querySelectorAll('.no-print, .filter-row, .btn, button').forEach(el => {
-        if (el.tagName === 'BUTTON' || el.classList.contains('no-print') || el.closest('.filter-row')) {
+    clone.querySelectorAll('.no-print, .filter-bar, .btn, button').forEach(el => {
+        if (el.tagName === 'BUTTON' || el.classList.contains('no-print') || el.closest('.filter-bar')) {
             el.remove();
         }
     });
 
-    // Hapus grafik dari clone (karena chart.js tidak bisa di-render di PDF dengan mudah)
-    const chartContainer = clone.querySelector('.chart-container');
-    if (chartContainer) chartContainer.remove();
+    const chartWrap = clone.querySelector('.chart-wrap');
+    if (chartWrap) chartWrap.remove();
 
-    // Rapikan tampilan clone
     clone.style.cssText = 'background:white;padding:10px;';
 
-    // Gabungkan
     container.appendChild(header);
     container.appendChild(subHeader);
     container.appendChild(clone);
 
-    // Tambahkan footer
     const footer = document.createElement('div');
     footer.style.cssText =
-        'text-align:center;font-size:11px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:15px;';
+        'text-align:center;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px;margin-top:15px;';
     footer.textContent = `Dicetak: ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' })}`;
     container.appendChild(footer);
 
     html2pdf().set(opt).from(container).save().then(() => {
-        showToast('✅ PDF berhasil diekspor!', 'success');
+        showToast('PDF berhasil diekspor!', 'success');
     }).catch((err) => {
         console.error(err);
-        showToast('❌ Gagal ekspor PDF: ' + err.message, 'error');
+        showToast('Gagal ekspor PDF: ' + err.message, 'error');
     });
 }
