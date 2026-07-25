@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
             state.chartInstance.options.scales.x.ticks.color = textColor;
             state.chartInstance.options.scales.y.grid.color = gridColor;
             state.chartInstance.options.scales.x.grid.color = gridColor;
-            state.chartInstance.update();
+            state.chartInstance.update('none');
         }
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

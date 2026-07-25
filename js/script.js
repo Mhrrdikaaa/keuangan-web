@@ -110,14 +110,20 @@ function enterApp() {
     document.getElementById('authSection').style.display = 'none';
     document.getElementById('appSection').style.display = 'block';
     document.getElementById('userDisplay').textContent = state.currentUser;
-    loadData();
     initDashboard();
+    loadData();
 }
 
 // ============================================
 // INIT
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        updateDarkIcon(true);
+    }
+
     document.querySelectorAll('.auth-tab').forEach(tab => {
         tab.addEventListener('click', function() { switchAuthTab(this); });
     });
@@ -131,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.body.appendChild(toastContainer);
 
     if (!checkSession()) return;
-    initDashboard();
 });
 
 function initDashboard() {
@@ -205,7 +210,7 @@ function tambahTransaksi() {
     const jenis = document.getElementById('inputJenis').value;
     const kategori = document.getElementById('inputKategori').value;
     const keterangan = document.getElementById('inputKeterangan').value.trim();
-    const nominal = parseInt(document.getElementById('inputNominal').value);
+    const nominal = parseInt(document.getElementById('inputNominal').value.replace(/\./g, ''));
 
     if (!tanggal || !keterangan || !nominal || nominal <= 0) {
         showToast('Mohon lengkapi semua data dengan benar!', 'error');
@@ -247,7 +252,7 @@ function editTransaksi(id) {
     document.getElementById('editJenis').value = item.jenis;
     document.getElementById('editKategori').value = item.kategori;
     document.getElementById('editKeterangan').value = item.keterangan;
-    document.getElementById('editNominal').value = item.nominal;
+    document.getElementById('editNominal').value = formatRupiah(item.nominal);
 
     document.getElementById('modalEdit').classList.add('active');
 }
@@ -263,7 +268,7 @@ function simpanEdit() {
         jenis: document.getElementById('editJenis').value,
         kategori: document.getElementById('editKategori').value,
         keterangan: document.getElementById('editKeterangan').value.trim(),
-        nominal: parseInt(document.getElementById('editNominal').value)
+        nominal: parseInt(document.getElementById('editNominal').value.replace(/\./g, ''))
     };
     saveData();
 
@@ -367,6 +372,15 @@ function toggleDarkMode() {
 // ============================================
 function formatRupiah(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function formatNominalInput(input) {
+    let value = input.value.replace(/[^0-9]/g, '');
+    if (value) {
+        input.value = formatRupiah(parseInt(value, 10));
+    } else {
+        input.value = '';
+    }
 }
 
 function formatTanggal(dateStr) {
