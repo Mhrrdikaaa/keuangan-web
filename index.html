@@ -239,7 +239,7 @@
                                 </div>
                                 <div class="field">
                                     <label for="inputNominal">Nominal (Rp)</label>
-                                    <input type="number" id="inputNominal" placeholder="0" min="0" required />
+                                    <input type="text" id="inputNominal" placeholder="0" inputmode="numeric" oninput="formatNominalInput(this)" required />
                                 </div>
                                 <div class="field" style="align-self:end">
                                     <button type="submit" class="btn btn-primary btn-block">
@@ -453,7 +453,7 @@
                     </div>
                     <div class="field">
                         <label for="editNominal">Nominal (Rp)</label>
-                        <input type="number" id="editNominal" min="0" required />
+                        <input type="text" id="editNominal" inputmode="numeric" oninput="formatNominalInput(this)" required />
                     </div>
                 </div>
                 <input type="hidden" id="editIdHidden" />
