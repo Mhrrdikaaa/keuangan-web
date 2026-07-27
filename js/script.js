@@ -342,6 +342,9 @@ function updateSaldo() {
     const totalIn = state.transaksi.filter(t => t.jenis === 'pemasukan').reduce((s, t) => s + t.nominal, 0);
     const pct = totalIn > 0 ? Math.min((total / totalIn) * 100, 100) : 0;
     ring.setAttribute('stroke-dasharray', Math.max(pct, 0) + ', 100');
+
+    const persen = document.getElementById('saldoPersen');
+    if (persen) persen.textContent = Math.round(pct) + '%';
 }
 
 // ============================================
@@ -370,6 +373,14 @@ function toggleDarkMode() {
 // ============================================
 // UTILITY
 // ============================================
+function togglePassword(btn, inputId) {
+    const input = document.getElementById(inputId);
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    const icon = btn.querySelector('use');
+    icon.setAttribute('href', isPassword ? '#icon-eye-off' : '#icon-eye');
+}
+
 function formatRupiah(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
