@@ -83,11 +83,8 @@ body {
 }
 
 .auth-logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--primary);
-    color: white;
+    width: 64px;
+    height: 64px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -170,13 +167,36 @@ body {
     pointer-events: none;
 }
 
+.toggle-pw {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--transition), background var(--transition);
+    z-index: 1;
+}
+
+.toggle-pw:hover {
+    color: var(--text);
+    background: var(--primary-light);
+}
+
 .field input[type="text"],
 .field input[type="password"],
 .field input[type="number"],
 .field input[type="date"],
 .field .field-input input {
     width: 100%;
-    padding: 10px 12px 10px 40px;
+    padding: 10px 40px 10px 40px;
     border: 1.5px solid var(--card-border);
     border-radius: var(--radius-sm);
     font-size: 14px;
@@ -468,6 +488,14 @@ body {
     transition: stroke-dasharray 0.6s ease;
 }
 
+.ring-text {
+    fill: white;
+    font-size: 7px;
+    font-weight: 700;
+    font-family: var(--font);
+    opacity: 0.9;
+}
+
 /* ========================================
    CARD
    ======================================== */
@@ -586,11 +614,13 @@ table tbody tr:hover {
 .nominal-plus {
     color: var(--success);
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .nominal-minus {
     color: var(--danger);
     font-weight: 700;
+    white-space: nowrap;
 }
 
 /* ACTION BTN */
@@ -859,11 +889,16 @@ table tbody tr:hover {
 
 @media (max-width: 768px) {
     .main {
-        padding: 16px;
+        padding: 12px;
     }
 
     .topbar {
-        padding: 0 16px;
+        padding: 0 12px;
+        height: 56px;
+    }
+
+    .topbar-logo span {
+        display: none;
     }
 
     .topbar-user {
@@ -871,14 +906,20 @@ table tbody tr:hover {
     }
 
     .saldo-card {
-        padding: 24px;
+        padding: 20px;
         flex-direction: column;
         text-align: center;
-        gap: 16px;
+        gap: 12px;
+        margin-bottom: 20px;
     }
 
     .saldo-nilai {
-        font-size: 30px;
+        font-size: 28px;
+    }
+
+    .saldo-ring {
+        width: 64px;
+        height: 64px;
     }
 
     .form-grid {
@@ -887,54 +928,169 @@ table tbody tr:hover {
 
     .stat-grid {
         grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-value {
+        font-size: 14px;
     }
 
     .filter-bar {
         flex-direction: column;
+        gap: 10px;
     }
 
     .filter-bar .field {
         min-width: unset;
     }
 
+    .filter-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .filter-actions .btn {
+        width: 100%;
+    }
+
     .card {
-        padding: 20px;
+        padding: 16px;
+    }
+
+    .card-header h3 {
+        font-size: 14px;
     }
 
     .table-scroll {
-        margin: 0 -20px;
-        padding: 0 20px;
+        margin: 0 -16px;
+        padding: 0 16px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    table thead th,
+    table tbody td {
+        padding: 10px 10px;
+    }
+
+    table thead th:nth-child(3),
+    table tbody td:nth-child(3) {
+        display: none;
+    }
+
+    .auth-section {
+        padding: 16px;
     }
 
     .auth-card {
-        padding: 28px 24px;
+        padding: 24px 20px;
+    }
+
+    .auth-brand h1 {
+        font-size: 18px;
+    }
+
+    .auth-logo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .modal-overlay {
+        padding: 0;
+        align-items: end;
     }
 
     .modal {
-        padding: 24px;
+        padding: 24px 20px;
+        max-width: 100%;
+        border-radius: var(--radius) var(--radius) 0 0;
+        animation: modalSlideUp 0.25s ease;
     }
 
     .modal .form-grid {
         grid-template-columns: 1fr;
     }
 
+    @keyframes modalSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
     .toast-container {
-        bottom: 16px;
-        right: 16px;
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+    }
+
+    .toast {
+        max-width: 100%;
+        padding: 14px 18px;
+        font-size: 13px;
+    }
+
+    .col {
+        gap: 20px;
+    }
+
+    .grid-2col {
+        gap: 20px;
     }
 }
 
 @media (max-width: 480px) {
+    .main {
+        padding: 10px;
+    }
+
     .stat-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
     }
 
     .saldo-nilai {
-        font-size: 26px;
+        font-size: 24px;
     }
 
     .saldo-card {
-        padding: 20px;
+        padding: 16px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    table thead th:nth-child(4),
+    table tbody td:nth-child(4) {
+        display: none;
+    }
+
+    table thead th,
+    table tbody td {
+        padding: 8px 8px;
+    }
+
+    .table-scroll {
+        margin: 0 -14px;
+        padding: 0 14px;
+    }
+
+    .auth-card {
+        padding: 20px 16px;
+    }
+
+    .modal {
+        padding: 20px 16px;
     }
 }
 
